@@ -9,7 +9,7 @@ Built for students, researchers, and educators at **Aalto University**.
 
 - **[📘 English PDF](./ADictML_English.pdf)**
 - **[🌐 Translations](https://github.com/AaltoDictionaryofML/AaltoDictionaryofML.github.io/tree/main/translations/)**  
-  (Spanish, German, French, Greek, Finnish)
+  (Spanish, German, French, Greek, Italian, Finnish)
 
 ---
 
