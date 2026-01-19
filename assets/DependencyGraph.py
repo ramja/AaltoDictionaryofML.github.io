@@ -11,19 +11,17 @@ import json
 # Change working directory to the directory of this script
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
-# --- Step 1: Load LaTeX glossary content ---
-with open("../ADictML_Glossary_English.tex", "r", encoding="utf-8") as f:
-    content = f.read()
-
-# --- Step 2: Match glossary entries ---
-entry_pattern = re.compile(r"\\newglossaryentry\{([^}]+)\}\s*\{(.*?)\n\}", re.DOTALL)
-entries = entry_pattern.findall(content)
-
-
-
-# --- Step 3: Extract content inside balanced braces ---
+# --- Helper functions ---
 def extract_balanced_braces(s, start):
-    assert s[start] == '{'
+    if start >= len(s):
+        return "", start
+    if s[start] != '{':
+        # If no brace, try to find until next comma or end of line/string
+        match = re.search(r"([^{,}\n]+)", s[start:])
+        if match:
+            return match.group(1).strip(), start + match.end()
+        return "", start
+
     depth = 0
     for i in range(start, len(s)):
         if s[i] == '{':
@@ -32,7 +30,31 @@ def extract_balanced_braces(s, start):
             depth -= 1
             if depth == 0:
                 return s[start + 1:i], i + 1
-    raise ValueError("Unbalanced braces in LaTeX description.")
+    return "", len(s)
+
+def find_entries(content):
+    entries = []
+    pos = 0
+    while True:
+        match = re.search(r"\\newglossaryentry\{([^}]+)\}\s*\{", content[pos:])
+        if not match:
+            break
+        key = match.group(1)
+        start_index = pos + match.end() - 1
+        try:
+            body, next_pos_relative = extract_balanced_braces(content, start_index)
+            entries.append((key, body))
+            pos = start_index + (next_pos_relative - start_index)
+        except ValueError:
+            pos += match.end()
+    return entries
+
+# --- Step 1: Load LaTeX glossary content ---
+with open("../ADictML_Glossary_English.tex", "r", encoding="utf-8") as f:
+    content = f.read()
+
+# --- Step 2: Match glossary entries ---
+entries = find_entries(content)
 
 # --- Step 4: Parse glossary entries ---
 glossary = {}
@@ -44,20 +66,20 @@ for key, body in entries:
     body_cleaned = " ".join(body_cleaned.split())
     
     # --- Extract name ---
+    name_text = key
     name_start = body_cleaned.find("name=") 
-    try:
-        name_text, _ = extract_balanced_braces(body_cleaned, name_start + len("name="))
-    except:
-        name_text = key  # fallback
+    if name_start != -1:
+        name_val, _ = extract_balanced_braces(body_cleaned, name_start + len("name="))
+        if name_val:
+            name_text = name_val
 
     # --- Extract description ---
-    desc_start = body_cleaned.find("description={")
-    if desc_start == -1:
-        continue
-
-    try:
+    desc_text = ""
+    desc_start = body_cleaned.find("description=")
+    if desc_start != -1:
         desc_text, _ = extract_balanced_braces(body_cleaned, desc_start + len("description="))
-    except ValueError:
+
+    if not desc_text:
         continue
 
     # --- Step 5: Extract \gls{} references before cleanup ---
@@ -68,7 +90,7 @@ for key, body in entries:
     desc = re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?", "", desc)  # remove commands
     desc = re.sub(r"\$[^$]*\$", "", desc)  # remove inline math
     desc = " ".join(desc.split())
-    print(desc_text+"\n")
+
     glossary[key.strip()] = desc
     glossary_names[key.strip()] = name_text.strip()
     glossary_references[key.strip()] = gls_refs
@@ -88,8 +110,6 @@ for term, desc in glossary.items():
         if other_term != term and re.search(rf"\b{re.escape(other_term)}\b", desc):
             G.add_edge(term, other_term)
             
-            
-            
 # --- Step 1: Community Detection ---
 communities = list(greedy_modularity_communities(G))
 color_palette = ["lightblue", "lightgreen", "salmon", "orange", "violet", "khaki", "lightcoral"]
@@ -101,37 +121,7 @@ for i, community in enumerate(communities):
 
 node_colors = [color_map.get(n, "gray") for n in G.nodes]
 
-# --- Step 2: Custom labels (hide low-degree terms) ---
-labels = {node: glossary_names[node] for node in G.nodes if G.degree[node] > 1}
-
-# --- Step 3: Node size by degree ---
-node_sizes = [300 + 150 * G.degree[n] for n in G.nodes]
-
-# --- Step 4: Layout and Plotting ---
-plt.figure(figsize=(24, 20))
-pos = nx.kamada_kawai_layout(G)  # or try spring_layout(G, k=0.8)
-pos = nx.spring_layout(G, k=0.9)
-
-nx.draw(
-    G,
-    pos,
-    node_color=node_colors,
-    node_size=node_sizes,
-    edge_color="gray",
-    with_labels=False,
-    arrows=True
-)
-
-#nx.draw_networkx_labels(G, pos, labels=labels, font_size=20)
-
-#plt.title("Glossary Dependency Graph (Community-Colored, Label Filtered)", fontsize=20)
-#plt.tight_layout()
-
-#plt.show()
-
 def generate_html(G, glossary, glossary_names, filename="glossary_network.html"):
-    import json
-
     node_id_map = {node: i+1 for i, node in enumerate(G.nodes())}
     vis_nodes = []
     vis_edges = []

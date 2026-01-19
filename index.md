@@ -9,7 +9,7 @@ Built for students, researchers, and educators at **Aalto University**.
 
 - **[📘 English PDF](./ADictML_English.pdf)**
 - **[🌐 Translations](https://github.com/AaltoDictionaryofML/AaltoDictionaryofML.github.io/tree/main/translations/)**  
-  (Spanish, German, French, Greek, Finnish)
+  (Spanish, German, French, Greek, Italian)
 
 ---
 
@@ -19,6 +19,16 @@ Built for students, researchers, and educators at **Aalto University**.
 - Formal notation and mathematical clarity
 - Multilingual glossary support
 - Free to use, adapt, and cite (CC BY-SA 4.0)
+
+---
+
+## 🛠️ Tools
+
+This repository includes several tools for managing and analyzing the dictionary:
+
+- **Interactive Network Generator**: `assets/DependencyGraph.py` creates an interactive visualization of term relationships.
+- **Translation Checker**: `assets/check_translations.py` identifies missing terms in translations compared to the English original.
+- **JSON Exporter**: `assets/export_json.py` exports the glossary to a machine-readable JSON format.
 
 ---
 
@@ -41,3 +51,4 @@ Explore how key concepts relate to one another:
   year      = {2025},
   url       = {https://aaltodictionaryofml.github.io/}
 }
+```
