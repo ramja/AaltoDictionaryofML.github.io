@@ -64,11 +64,19 @@ for key, body in entries:
     gls_refs = re.findall(r"\\(?:gls|Gls)\{([^{}]+)\}", desc_text)
 
     # --- Step 6: Clean LaTeX macros for final display text ---
-    desc = re.sub(r"\\(gls|Gls|index|cite|textbf|textit|emph)\{[^{}]*\}", "", desc_text)
+    # We want to keep the content of \gls{...}, \textbf{...}, etc.
+    desc = desc_text
+    # Remove \index{...} and its content (usually redundant)
+    desc = re.sub(r"\\index\{[^{}]*\}", "", desc)
+    # Replace \gls{key} or \Gls{key} with key (or more accurately, we'd want the name, but key is a good proxy)
+    desc = re.sub(r"\\(?:gls|Gls)\{([^{}]+)\}", r"\1", desc)
+    # Replace other common macros with their content
+    desc = re.sub(r"\\(?:textbf|textit|emph|cite|url)\{([^{}]+)\}", r"\1", desc)
+    # Remove remaining commands but keep their arguments if they are in braces?
+    # For now, let's just remove other commands and math.
     desc = re.sub(r"\\[a-zA-Z]+\*?(?:\[[^\]]*\])?", "", desc)  # remove commands
     desc = re.sub(r"\$[^$]*\$", "", desc)  # remove inline math
     desc = " ".join(desc.split())
-    print(desc_text+"\n")
     glossary[key.strip()] = desc
     glossary_names[key.strip()] = name_text.strip()
     glossary_references[key.strip()] = gls_refs
