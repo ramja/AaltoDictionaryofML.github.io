@@ -5159,3 +5159,21 @@ first={probability density function (pdf)},text={pdf}}
 	first={data minimization principle},text={data minimization principle}}
 
 
+
+\newglossaryentry{activelearning}
+{name={active learning},
+	description={Active learning\index{active learning} is an \gls{ml} paradigm where the learning
+		algorithm can interactively query a user (or some other information source) to label new
+		\glspl{datapoint} with the goal of achieving high \gls{acc} with fewer labeled
+		\glspl{datapoint} \cite{Cohn1996}. A practical implementation of active learning,
+		especially when transitioning from a \gls{model} trained on synthetic data (e.g., via \gls{dataaug})
+		to real-world data, involves using the current model as a "seed" to identify the
+		most informative real \glspl{datapoint} from a pool of unlabeled data. Common query strategies include
+		\gls{uncertainty} sampling, where the model selects \glspl{datapoint} for which
+		it is least confident (e.g., based on high \gls{entropy}), and representative
+		sampling, which selects \glspl{datapoint} that best represent the real-world \gls{probdist}
+		to account for distribution shift.
+					\\
+		See also: \gls{ml}, \gls{datapoint}, \gls{acc}, \gls{model}, \gls{dataaug}, \gls{uncertainty}, \gls{entropy}, \gls{probdist}, \gls{sample}.},
+	first={active learning},text={active learning}
+}
